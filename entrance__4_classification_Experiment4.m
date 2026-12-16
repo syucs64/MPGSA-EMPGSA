@@ -12,8 +12,6 @@ addpath ./toolbox/OptM/
 addpath ./toolbox/manopt/manopt/tools/
 addpath ./toolbox/manopt/manopt/manifolds/stiefel/
 addpath ./libsvm-3.33/matlab/
-addpath ./sparseLDA_v2/SpaSM/
-addpath ./sparseLDA_v2/
 addpath ./algorithm/normal/
 addpath ./algorithm/dc_KyFan/
 
@@ -32,9 +30,6 @@ p = 3;
 mu = 0.05;
 K = 50;
 eta = 1e-8;
-stop = -50; % l1-norm. negative: number of vars in LARS-EN
-lambda = 1e-6; % l2-norm
-maxiter = 10000; % max iter in SDCA alg.
 N = 1;
 N = 50;
 
@@ -44,7 +39,6 @@ accuracy_almssn1 = zeros(N, 1);
 accuracy_almssn2 = zeros(N, 1);
 accuracy_origin = zeros(N, 1);
 accuracy_MPGSA = zeros(N, 1);
-accuracy_SDA = zeros(N, 1);
 
 
 for test_id = 1:N
@@ -91,17 +85,6 @@ for test_id = 1:N
     
     test_data = [test_class1; test_class2; test_class3; test_class4];
 
-    %生成SDA算法需要的矩阵X和Y
-    Xtr = train_data;
-    
-    Ytr = zeros(train_n1 + train_n2 + train_n3 + train_n4, 4);
-    Ytr(1: train_n1, 1) = 1;
-    Ytr(train_n1 + 1: train_n1 + train_n2, 2) = 1;
-    Ytr(train_n1 + train_n2 + 1: train_n1 + train_n2 + train_n3, 3) = 1;
-    Ytr(train_n1 + train_n2 + train_n3 + 1: end, 4) = 1;
-    
-    
-    
     % 求出矩阵X
     produce_problem_MPGSA_dcKFan = problem_4_classification(train_class1, train_class2, train_class3, train_class4, p, mu, false);
     produce_problem_MPGSA_dcKFan_max = produce_problem_MPGSA_dcKFan;
@@ -174,8 +157,6 @@ for test_id = 1:N
     almssn2.sparse(test_id) = almssn2_output.spar;  
     almssn2_X = almssn2_output.X;
 
-    %[SDA_X, theta] = slda(Xtr, Ytr, lambda, stop, p, maxiter, 1e-6,0);
-
     %return;
     %给数据集降维
     train_data_MPGSA_dcKFan_shuffled = train_data_shuffled * MPGSA_dcKFan_X;
@@ -183,7 +164,6 @@ for test_id = 1:N
     train_data_almssn1_shuffled = train_data_shuffled * almssn1_X;
     train_data_almssn2_shuffled = train_data_shuffled * almssn2_X;
     train_data_MPGSA_shuffled = train_data_shuffled * MPGSA_X;
-    %train_data_SDA = train_data_shuffled * SDA_X;
     
 
     %SVM
@@ -194,7 +174,6 @@ for test_id = 1:N
     model_almssn1 = svmtrain(train_label_shuffled, train_data_almssn1_shuffled, '-s 0 -t 0 -c 1 -b 1 -q');
     model_almssn2 = svmtrain(train_label_shuffled, train_data_almssn2_shuffled, '-s 0 -t 0 -c 1 -b 1 -q');
     model_MPGSA = svmtrain(train_label_shuffled, train_data_MPGSA_shuffled, '-s 0 -t 0 -c 1 -b 1 -q');
-    %model_SDA = svmtrain(train_label_shuffled, train_data_SDA, '-s 0 -t 0 -c 1 -b 1 -q');
     
     % 测试模型并直接获取准确率
     test_data_MPGSA_dcKFan = test_data * MPGSA_dcKFan_X;
@@ -202,7 +181,6 @@ for test_id = 1:N
     test_data_almssn1 = test_data * almssn1_X;
     test_data_almssn2 = test_data * almssn2_X;
     test_data_MPGSA = test_data * MPGSA_X;
-    %test_data_SDA = test_data * SDA_X;
 
     %[~, accuracy_origin1, ~] = svmpredict(test_label, test_data, model_origin, '-b 1 -q');
     [~, accuracy_MPGSA_dcKFan1, ~] = svmpredict(test_label, test_data_MPGSA_dcKFan, model_MPGSA_dcKFan, '-b 1 -q');
@@ -210,7 +188,6 @@ for test_id = 1:N
     [~, accuracy_almssn11, ~] = svmpredict(test_label, test_data_almssn1, model_almssn1, '-b 1 -q');
     [~, accuracy_almssn21, ~] = svmpredict(test_label, test_data_almssn2, model_almssn2, '-b 1 -q');
     [~, accuracy_MPGSA1, ~] = svmpredict(test_label, test_data_MPGSA , model_MPGSA, '-b 1 -q');
-    %[~, accuracy_SDA1, ~] = svmpredict(test_label, test_data_SDA , model_SDA, '-b 1 -q');
     
     
     % 保存准确率到指定索引
@@ -220,7 +197,6 @@ for test_id = 1:N
     accuracy_almssn1(test_id) = accuracy_almssn11(1);
     accuracy_almssn2(test_id) = accuracy_almssn21(1);
     accuracy_MPGSA(test_id) = accuracy_MPGSA1(1);
-    %accuracy_SDA(test_id) = accuracy_SDA1(1);
     
 
 end
@@ -230,7 +206,6 @@ average_accuracy_almssn1 = mean(accuracy_almssn1)
 average_accuracy_almssn2 = mean(accuracy_almssn2)
 average_accuracy_MPGSA_dcKFan = mean(accuracy_MPGSA_dcKFan)
 average_accuracy_MPGSA_dcKFan_max = mean(accuracy_MPGSA_dcKFan_max)
-%average_accuracy_SDA = mean(accuracy_SDA)
 
 
 id_n = 1;
