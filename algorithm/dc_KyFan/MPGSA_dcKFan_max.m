@@ -47,17 +47,13 @@ t_min = 1e-4; % minimum stepsize
 t_max = 5;
 %% sparse term selection
 
-% l_{2,1} norm
 %K= 0.01 * n;
 K = option.K;
-% h1 = @(X) mu*sum(sqrt(sum(X.^2, 2)));
-% h2 = @(X) mu*kpNorm(vecnorm(X,2,2),K,1);
 h1 = @(X) sum(mu.*sum(abs(X)));
 h2 = @(X) mu*kpNorm(abs(X(:)),K,1);
 
 %% method and parameter need for semi-smooth-newton method
 prox_fun = @(b,lambda,p) proximal_l1(b,lambda,p);
-%prox_fun = @(b,lambda,p) proximal_l21(b,lambda,p);
 Dn = sparse(DuplicationM(p));
 pDn = (Dn'*Dn)\Dn';
 num_inner = zeros(maxiter,1);

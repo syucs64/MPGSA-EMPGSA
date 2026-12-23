@@ -43,7 +43,6 @@ accuracy_MPGSA = zeros(N, 1);
 
 for test_id = 1:N
     disp(test_id);
-    %test_id = 14;
     %设置标签
     train_label = ones(train_n1 + train_n2 + train_n3 + train_n4, 1);
     train_label(train_n1 + 1 :  train_n1 + train_n2) = 2;
@@ -108,12 +107,6 @@ for test_id = 1:N
     MPGSA_dcKFan_option.K = K;
     MPGSA_dcKFan_max_option.K = K;
     MPGSA_dcKFan_max_option.eta = eta;
-    %{
-    MPGSA_dcKFan_option.mu = 1e-30;
-    [MPGSA_dcKFan_output, flag_succ.MPGSA_dcKFan] = algo_MPGSA_dcKFan(MPGSA_dcKFan_option);
-    MPGSA_dcKFan_option.mu = 0.22; MPGSA_dcKFan_option.phi_init = MPGSA_dcKFan_output.X;
-    MPGSA_dcKFan_max_option.phi_init = MPGSA_dcKFan_output.X;
-    %}
     [MPGSA_dcKFan_output, flag_succ.MPGSA_dcKFan] = algo_MPGSA_dcKFan(MPGSA_dcKFan_option);
     [MPGSA_dcKFan_max_output, flag_succ.MPGSA_dcKFan_max] = algo_MPGSA_dcKFan_max(MPGSA_dcKFan_max_option);
 

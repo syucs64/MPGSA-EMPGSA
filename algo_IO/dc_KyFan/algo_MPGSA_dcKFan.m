@@ -1,5 +1,5 @@
 function [out,flag_succ] = algo_MPGSA_dcKFan(option)
-%% organize the output of algorithm MPGSA_l21_dcKFan
+%% organize the output of algorithm MPGSA_dcKFan
 
 addpath('algorithm\dc_KyFan\')
 

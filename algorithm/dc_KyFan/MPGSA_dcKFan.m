@@ -1,6 +1,6 @@
 function [X_MPGSA_dcKFan, F_MPGSA_dcKFan,sparsity,time_MPGSA_dcKFan,iter,flag_succ,num_linesearch,mean_ssn, F , iteration, Vf_stop, SSN_num, inner_flag, num_inexact] = MPGSA_dcKFan(option)
 %% problem
-%  min   -tr(X^T A X)/tr(X^T B X) + mu * ||X||_{2,1} - mu * ||X||_{2,K}
+%  min   -tr(X^T A X)/tr(X^T B X) + mu * ||X||_1 - mu * ||X||_{(K)}
 %  s.t.  X^T X = I_p
 %
 %% Algorithm input and output
@@ -48,17 +48,13 @@ t_max = 5;
 %% sparse term selection
 %h = @(X) sum(mu.*sum(abs(X))) - mu * norm(X,'fro');
 %h = @(X) sum(mu.*sum(abs(X)));
-% l_{2,1} norm
 K = option.K;
 %K = 0.01 * n;
-% h1 = @(X) mu*sum(sqrt(sum(X.^2, 2)));
-% h2 = @(X) mu*kpNorm(vecnorm(X,2,2),K,1);
 h1 = @(X) sum(mu.*sum(abs(X)));
 h2 = @(X) mu*kpNorm(abs(X(:)),K,1);
 
 %% method and parameter need for semi-smooth-newton method
 prox_fun = @(b,lambda,p) proximal_l1(b,lambda,p);
-%prox_fun = @(b,lambda,p) proximal_l21(b,lambda,p);
 Dn = sparse(DuplicationM(p));
 pDn = (Dn'*Dn)\Dn';
 num_inner = zeros(maxiter,1);
@@ -76,8 +72,6 @@ end
 traceXAX = sum(sum(X.*(AX)));
 traceXBX = sum(sum(X.*(BX)));
 %sqrtTraceXAX = sqrt(traceXAX);
-% sortX = sort(vecnorm(X,2,2));
-% h2 = mu * sum(sortX(end-K-1:end));
 F = [-traceXAX / traceXBX + h1(X) - h2(X)]; tstart = tic; time_MPGSA_dcKFan = [0];   iteration = [0];
 
 %% some count parameter
@@ -129,10 +123,8 @@ for iter = 1:maxiter
         inner_tol = max(1e-13, min(1e-11,1e-3*tol*t^2));
     end
     if iter == 1
-        %[PY,num_inner(iter),Lam, opt_sub(iter),in_flag] = Semi_newton_matrix_l21(n,p,X,t,X-t*f_diff,mu*t,inner_tol,prox_fun,zeros(p),Dn,pDn);
         [PY,num_inner(iter),Lam, opt_sub(iter),in_flag] = Semi_newton_matrix(n,p,X,t,X-t*f_diff,mu*t,inner_tol,prox_fun,inner_iter,zeros(p),Dn,pDn);
     else
-        %[PY,num_inner(iter),Lam, opt_sub(iter),in_flag] = Semi_newton_matrix_l21(n,p,X,t,X-t*f_diff,mu*t,inner_tol,prox_fun,Lam,Dn,pDn);
         [PY,num_inner(iter),Lam, opt_sub(iter),in_flag] = Semi_newton_matrix(n,p,X,t,X-t*f_diff,mu*t,inner_tol,prox_fun,inner_iter,Lam,Dn,pDn);
     end
     SSN_num = SSN_num + 1;
@@ -193,8 +185,6 @@ for iter = 1:maxiter
     traceXBX = traceZBZ;
     %sqrtTraceXAX = sqrtTraceZAZ;
     %Y = sqrtTraceXAX / traceXBX; 
-%     sortX = sort(vecnorm(X,2,2));
-%     h2 = mu * sum(sortX(end-K-1:end));
     F(end+1) = -(traceXAX/traceXBX) + h1(X) - h2(X);  time_MPGSA_dcKFan(end+1) = toc(tstart); iteration(end+1) = iter;
     
     if iter == maxiter

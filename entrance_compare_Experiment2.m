@@ -54,24 +54,13 @@ for id_n = 1:1
             fprintf(fid,' Alg      *****************     Iter ************  Fval ********** Cputime ****** Sparsity *********** LineSearch ********** ||V||_F ******* SSN_num *** SSN_inexact_num *** lines_inexact_num\n');
 
             %% produce the problem's matrix
-            problem_type = 2; % 0 = random ;  1 = problem matrix;  2 = problem dc max; other = problem PCA(B = I)
+            problem_type = 2;
            
             %rng(test_id + 1);
 
-%             if problem_type == 0
-%                 para.n = n; para.p = p;
-%                 produce_problem = problem_random(para,test_mu);
-%             elseif problem_type == 1
-%                 para.m = m; para.n = n; para.p = p;
-%                 produce_problem = problem_Matrix(para,test_mu);
-%             elseif problem_type == 2
                 para.n = n; para.p = p;
                 para.K = K;
                 produce_problem = problem_dc_max(para,test_mu);
-%             else 
-%                 para.m = m; para.n = n; para.p = p;
-%                 produce_problem = problem_PCA(para,test_mu);
-%             end
             % MPGSA_dcKFan
         
             MPGSA_dcKFan_option = set_option(produce_problem,'MPGSA_dcKFan');

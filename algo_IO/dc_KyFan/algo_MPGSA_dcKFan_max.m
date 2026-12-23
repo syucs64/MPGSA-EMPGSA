@@ -1,5 +1,5 @@
 function [out,flag_succ] = algo_MPGSA_dcKFan_max(option)
-%% organize the output of algorithm MPGSA_l21_dcKFan_max
+%% organize the output of algorithm MPGSA_dcKFan_max
 
 [X,Fval,sparsity,time,...
     end_iter,flag_succ,num_linesearch,mean_ssn,F, iteration, Vf_stop, SSN_num, SSN_fail, line_fail] = MPGSA_dcKFan_max(option);
