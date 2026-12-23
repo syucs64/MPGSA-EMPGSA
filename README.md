@@ -9,7 +9,7 @@ The model numbers follow Section 7 of *Proximal methods for structured nonsmooth
 $$
 \min_{X^\top X=I_p}
 \left\{\lambda\lVert X\rVert_1
--\frac{\operatorname{tr}(X^\top A_b X)}{\operatorname{tr}(X^\top A_w X)}\right\}.
+-\frac{\mathrm{tr}(X^\top A_b X)}{\mathrm{tr}(X^\top A_w X)}\right\}.
 $$
 
 **Model (78).** Partial $\ell_1$-regularized trace ratio
@@ -17,7 +17,7 @@ $$
 $$
 \min_{X^\top X=I_p}
 \left\{\lambda\bigl(\lVert X\rVert_1-\lVert X\rVert_{(K)}\bigr)
--\frac{\operatorname{tr}(X^\top A_b X)}{\operatorname{tr}(X^\top A_w X)}\right\}.
+-\frac{\mathrm{tr}(X^\top A_b X)}{\mathrm{tr}(X^\top A_w X)}\right\}.
 $$
 
 **Model (79).** Partial $\ell_1$ regularization with a nonsmooth numerator
@@ -25,7 +25,7 @@ $$
 $$
 \min_{X^\top X=I_p}
 \left\{\lambda\bigl(\lVert X\rVert_1-\lVert X\rVert_{(K)}\bigr)
--\frac{\lVert A_b^{1/2}X\rVert_1^2}{\operatorname{tr}(X^\top A_w X)}\right\}.
+-\frac{\lVert A_b^{1/2}X\rVert_1^2}{\mathrm{tr}(X^\top A_w X)}\right\}.
 $$
 
 ## Experiment scripts
