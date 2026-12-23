@@ -1,6 +1,6 @@
 function [X_MPGSA_dcKFan, F_MPGSA_dcKFan,sparsity,time_MPGSA_dcKFan,iter,flag_succ,num_linesearch,mean_ssn, F , iteration, Vf_stop, SSN_num, inner_flag, num_inexact] = MPGSA_dcKFan_nonsmooth(option)
 %% problem
-%  min   mu*(||X||_1 - ||X||_(K)) - ||A^(1/2)*X||_1/sqrt(tr(X'*B*X))
+%  min   mu*(||X||_1 - ||X||_(K)) - ||A^(1/2)*X||_1^2/tr(X'*B*X)
 %  s.t.  X^T X = I_p
 %
 %% Algorithm input and output
@@ -63,8 +63,9 @@ num_inner = zeros(maxiter,1);
 opt_sub = num_inner;
 
 %% record the initial function value F_0, times, iteration
-f = sum(sum(abs(AX)));
-g = sqrt(sum(sum(X.*BX)));
+normAX = sum(sum(abs(AX)));
+f = normAX^2;
+g = sum(sum(X.*BX));
 F = [-f / g + h1(X) - h2(X)]; tstart = tic; time_MPGSA_dcKFan = [0];   iteration = [0];
 
 %% some count parameter
@@ -85,7 +86,7 @@ for iter = 1:maxiter
 
     subgrad_KyFan(pos(1:K)) = sign(X(pos(1:K)));
 
-    f_diff = f * BX / g^3 - Ahalf(sign(AX)) / g - mu * subgrad_KyFan;
+    f_diff = 2 * f * BX / g^2 - 2 * normAX * Ahalf(sign(AX)) / g - mu * subgrad_KyFan;
 
     %% subproblem
     if alpha < t_min || num_inexact > 10
@@ -123,8 +124,8 @@ for iter = 1:maxiter
     alpha = 1;
     BZ = B*Z;
     AZ = Ahalf(Z);
-    fZ = sum(sum(abs(AZ)));
-    gZ = sqrt(sum(sum(Z.*BZ)));
+    fZ = sum(sum(abs(AZ)))^2;
+    gZ = sum(sum(Z.*BZ));
     F_trial = -(fZ/gZ)+h1(Z)-h2(Z);
 
     %% linesearch
@@ -143,13 +144,14 @@ for iter = 1:maxiter
 
         BZ = B*Z;
         AZ = Ahalf(Z);
-        fZ = sum(sum(abs(AZ)));
-        gZ = sqrt(sum(sum(Z.*BZ)));
+        fZ = sum(sum(abs(AZ)))^2;
+        gZ = sum(sum(Z.*BZ));
         F_trial = -(fZ/gZ)+h1(Z)-h2(Z);
     end
 
     %% update and record function value, times, iteration 
     X = Z; BX = BZ; AX = AZ;    
+    normAX = sum(sum(abs(AX)));
     f = fZ;
     g = gZ;
     F(end+1) = -(f/g) + h1(X) - h2(X);  time_MPGSA_dcKFan(end+1) = toc(tstart); iteration(end+1) = iter;

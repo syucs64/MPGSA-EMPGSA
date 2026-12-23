@@ -1,6 +1,6 @@
 function [X_MPGSA_dcKFan_max, F_MPGSA_dcKFan_max,sparsity,time_MPGSA_dcKFan_max,iter,flag_succ,num_linesearch,mean_ssn, F , iteration, Vf_stop, SSN_num, inner_flag, num_inexact] = MPGSA_dcKFan_max_nonsmooth(option)
 %% problem
-%  min   mu*(||X||_1 - ||X||_(K)) - ||A^(1/2)*X||_1/sqrt(tr(X'*B*X))
+%  min   mu*(||X||_1 - ||X||_(K)) - ||A^(1/2)*X||_1^2/tr(X'*B*X)
 %  s.t.  X^T X = I_p
 %
 %% Algorithm input and output
@@ -62,8 +62,9 @@ num_inner = zeros(maxiter,1);
 opt_sub = num_inner;
 
 %% record the initial function value F_0, times, iteration
-f = sum(sum(abs(AX)));
-g = sqrt(sum(sum(X.*BX)));
+normAX = sum(sum(abs(AX)));
+f = normAX^2;
+g = sum(sum(X.*BX));
 
 F = [-f / g + h1(X) - h2(X)]; tstart = tic; time_MPGSA_dcKFan_max = [0];   iteration = [0];
 
@@ -83,7 +84,7 @@ t = option.t;
 %% main problem
 for iter = 1:maxiter
     % gradient of function except for sparse term
-    y = Ahalf(sign(AX));
+    y = 2 * normAX * Ahalf(sign(AX));
     [sortX,pos] = sort(abs(X(:)),'descend');
     % Aeta = [];
     Aeta = pos(1:K);
@@ -130,6 +131,7 @@ for iter = 1:maxiter
     i_Aeta= [];
     PY = [];
     num_Aeta = 0;
+    smoothGrad = 2 * f * BX / g^2 - y / g;
     for i = 1:len_comAeta
         tempt = mu * sum(abs(X(comAeta(i,:))));
         if tempt > maxpsi - eta
@@ -138,7 +140,7 @@ for iter = 1:maxiter
             i_Aeta(num_Aeta,:) = comAeta(i,:);
             psi_subgrad = zeros(n,p);
             psi_subgrad(comAeta(i,:)) = sign(X(comAeta(i,:)));
-            f_diff = f * BX / g^3 - y / g - mu * psi_subgrad;
+            f_diff = smoothGrad - mu * psi_subgrad;
             if iter == 1
                 [PY(:,:,num_Aeta),num_inner(iter),Lam, opt_sub(iter),in_flag] = Semi_newton_matrix(n,p,X,t,X-t*f_diff,mu*t,inner_tol,prox_fun,inner_iter,zeros(p),Dn,pDn);
             else
@@ -166,8 +168,8 @@ for iter = 1:maxiter
         [U, SIGMA, S] = svd(PY(:,:,i)'*PY(:,:,i));   SIGMA =diag(SIGMA);    Z(:,:,i) = PY(:,:,i)*(U*diag(sqrt(1./SIGMA))*S');
         BZ = B*Z(:,:,i);
         AZ = Ahalf(Z(:,:,i));
-        fZ = sum(sum(abs(AZ)));
-        gZ = sqrt(sum(sum(Z(:,:,i).*BZ)));
+        fZ = sum(sum(abs(AZ)))^2;
+        gZ = sum(sum(Z(:,:,i).*BZ));
         F_trial_vector(i) = -(fZ/gZ) + h1(Z(:,:,i)) - h2(Z(:,:,i));
         F_V_vector(i) = F_trial_vector(i) + (alpha/(4*t))*norm(PY(:,:,i)-X,'fro')^2;
         F_line(i) = -(f/g) + h1(X) - psi_Aeta(i) - (alpha/(4*t))*norm(PY(:,:,i)-X,'fro')^2;
@@ -178,7 +180,10 @@ for iter = 1:maxiter
     F_trial = F_trial_vector(i_hat);
     D_i_hat = PY(:,:,i_hat)-X;
     normDsquared=norm(D_i_hat,'fro')^2;
-    if  normDsquared/t^2 < tol
+    activeNormSquared = empgsa_active_residual(X,K,sortX,i_Aeta,PY);
+    if ~isempty(activeNormSquared) && activeNormSquared/t^2 < tol
+        normDsquared = activeNormSquared;
+        time_MPGSA_dcKFan_max(end) = toc(tstart);
         break;
     end
     %% linesearch
@@ -198,8 +203,8 @@ for iter = 1:maxiter
             [U, SIGMA, S] = svd(PY(:,:,i)'*PY(:,:,i));   SIGMA =diag(SIGMA);    Z(:,:,i) = PY(:,:,i)*(U*diag(sqrt(1./SIGMA))*S');
             BZ = B*Z(:,:,i);
             AZ = Ahalf(Z(:,:,i));
-            fZ = sum(sum(abs(AZ)));
-            gZ = sqrt(sum(sum(Z(:,:,i).*BZ)));
+            fZ = sum(sum(abs(AZ)))^2;
+            gZ = sum(sum(Z(:,:,i).*BZ));
             F_trial_vector(i) = -(fZ/gZ) + h1(Z(:,:,i)) - h2(Z(:,:,i));
             F_V_vector(i) = F_trial_vector(i) + (1/(4*t*alpha))*norm(PY(:,:,i)-X,'fro')^2;
             F_line(i) = -(f/g) + h1(X) - psi_Aeta(i) - (1/(4*t*alpha))*norm(PY(:,:,i)-X,'fro')^2;
@@ -215,8 +220,9 @@ for iter = 1:maxiter
     X = Z(:,:,i_hat);
     AX = Ahalf(X);
     BX = B * X;
-    f = sum(sum(abs(AX)));
-    g = sqrt(sum(sum(X.*BX)));
+    normAX = sum(sum(abs(AX)));
+    f = normAX^2;
+    g = sum(sum(X.*BX));
 
     F(end+1) = F_trial;  time_MPGSA_dcKFan_max(end+1) = toc(tstart); iteration(end+1) = iter;
 

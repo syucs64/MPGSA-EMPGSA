@@ -103,10 +103,12 @@ for iter = 1:maxiter
     delta_dX = dX - dX_old;
     a = sum(sum(delta_X.*delta_X));
     b = abs(sum(sum(delta_X.*delta_dX)));
-    if  b ~= 0 && iter ~= 1
+    if iter == 1
+        t = 2*traceXBX^2/(traceXAX*L);
+    elseif b ~= 0
         t = max(t_min, min(t_max, a/b));
     else
-        t = 2*traceXBX^2/(traceXAX*L);
+        t = t_max;
     end
     dX_old = dX;
     %}
@@ -156,6 +158,7 @@ for iter = 1:maxiter
     i_Aeta= [];
     PY = [];
     num_Aeta = 0;
+    smoothGrad = 2 * traceXAX * BX / traceXBX^2 - 2 * AX / traceXBX;
     for i = 1:len_comAeta
         tempt = mu * sum(abs(X(comAeta(i,:))));
         if tempt > maxpsi - eta
@@ -164,7 +167,7 @@ for iter = 1:maxiter
             i_Aeta(num_Aeta,:) = comAeta(i,:);
             psi_subgrad = zeros(n,p);
             psi_subgrad(comAeta(i,:)) = sign(X(comAeta(i,:)));
-            f_diff = 2 * traceXAX * BX / traceXBX^2 - 2 * AX / traceXBX- mu * psi_subgrad;
+            f_diff = smoothGrad - mu * psi_subgrad;
             if iter == 1
                 [PY(:,:,num_Aeta),num_inner(iter),Lam, opt_sub(iter),in_flag] = Semi_newton_matrix(n,p,X,t,X-t*f_diff,mu*t,inner_tol,prox_fun,inner_iter,zeros(p),Dn,pDn);
             else
@@ -204,7 +207,10 @@ for iter = 1:maxiter
     F_trial = F_trial_vector(i_hat);
     D_i_hat = PY(:,:,i_hat)-X;
     normDsquared=norm(D_i_hat,'fro')^2;
-    if  normDsquared/t^2 < tol
+    activeNormSquared = empgsa_active_residual(X,K,sortX,i_Aeta,PY);
+    if ~isempty(activeNormSquared) && activeNormSquared/t^2 < tol
+        normDsquared = activeNormSquared;
+        time_MPGSA_dcKFan_max(end) = toc(tstart);
         break;
     end
     %% linesearch

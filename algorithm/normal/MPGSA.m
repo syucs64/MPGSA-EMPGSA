@@ -103,10 +103,12 @@ for iter = 1:maxiter
     delta_dX = dX - dX_old;
     a = sum(sum(delta_X.*delta_X));
     b = abs(sum(sum(delta_X.*delta_dX)));
-    if  b ~= 0 && iter ~= 1
+    if iter == 1
+        t = 1/L;
+    elseif b ~= 0
         t = max(t_min, min(t_max, a/b));
     else
-        t = 1/L;
+        t = t_max;
     end
     dX_old = dX;
     %% subproblem
