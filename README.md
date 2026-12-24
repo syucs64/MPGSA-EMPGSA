@@ -35,3 +35,7 @@ $$
 - [entrance_nonsmooth_f_Experiment3.m](entrance_nonsmooth_f_Experiment3.m) runs the four-class classification test for model (79) in Experiment 1 (Table 1).
 
 The scripts for models (77) and (78) and for model (79) use identical training data, test data, and initial points in each corresponding trial.
+
+## Acknowledgments
+
+The semismooth Newton (SSN) solver in [SSN_subproblem](SSN_subproblem) is adapted from the [ManPG implementation](https://github.com/chenshixiang/ManPG) by Shixiang Chen, Shiqian Ma, Anthony Man-Cho So, and Tong Zhang, with minor modifications. We thank the authors for making their code available.
