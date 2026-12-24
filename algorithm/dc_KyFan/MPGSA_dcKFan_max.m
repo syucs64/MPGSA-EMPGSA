@@ -111,7 +111,7 @@ for iter = 1:maxiter
     [sortX,pos] = sort(abs(X(:)),'descend');
     % Aeta = [];
     Aeta = pos(1:K);
-    for j = 1:n-K
+    for j = 1:(numel(X)-K)
         if (sortX(K)-sortX(K+j) >= eta) || (sortX(K + j) < 1e-18)
             break;
         else
@@ -210,7 +210,7 @@ for iter = 1:maxiter
         break;
     end
     %% linesearch
-    while (F_trial > min(F_line) - (1/(4*t*alpha))*normDsquared) && ((F_trial-F(end))/(F(end))>1e-12)
+    while (F_trial > min(F_line) - (1/(4*t*alpha))*normDsquared) && ((F_trial-F(end))/abs(F(end))>1e-12)
         % linesearch stepsize
         alpha = 0.5*alpha;
         

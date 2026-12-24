@@ -84,7 +84,7 @@ for iter = 1:maxiter
     [sortX,pos] = sort(abs(X(:)),'descend');
     % Aeta = [];
     Aeta = pos(1:K);
-    for j = 1:n-K
+    for j = 1:(numel(X)-K)
         if (sortX(K)-sortX(K+j) >= eta) || (sortX(K + j) < 1e-18)
             break;
         else

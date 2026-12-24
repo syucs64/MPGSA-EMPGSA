@@ -157,7 +157,7 @@ for iter = 1:maxiter
     F_trial = -(traceZAZ/traceZBZ)+h1(Z)-h2(Z);
 
     %% linesearch
-    while (F_trial > F(end) - 0.5/t*alpha*normDsquared) && ((F_trial-F(end))/(F(end))>1e-12)
+    while (F_trial > F(end) - 0.5/t*alpha*normDsquared) && ((F_trial-F(end))/abs(F(end))>1e-12)
         % linesearch stepsize
         alpha = 0.5*alpha;
         linesearch_flag = 1;
